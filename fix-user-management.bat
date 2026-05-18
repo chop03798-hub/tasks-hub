@@ -46,13 +46,13 @@ supabase login
 echo.
 echo [STEP 3] Linking to your project...
 echo.
-supabase link --project-ref waicnakckbpljtiikups
+supabase link --project-ref ptlswygwkhccvtptlbfg
 
 echo.
 echo [STEP 4] Setting environment variables...
 echo.
-supabase secrets set SUPABASE_URL=https://waicnakckbpljtiikups.supabase.co
-supabase secrets set SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndhaWNuYWtja2JwbGp0aWlrdXBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1MjY2ODAsImV4cCI6MjA5NDEwMjY4MH0.hTGsc6YZwRL8ZIo3eKdCv_uYO_Hc-INeNFXBPgc_s4I
+supabase secrets set SUPABASE_URL=https://ptlswygwkhccvtptlbfg.supabase.co
+supabase secrets set SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB0bHN3eWd3a2hjY3Z0cHRsYmZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMzMxNjgsImV4cCI6MjA5NDcwOTE2OH0.QWO2pBdVNCNnLyhkVz_c24vgyV1Xt9FLD1JAxa9O5Qc
 supabase secrets set MASTER_ADMIN_EMAIL=admin@trygc.com
 
 echo.
@@ -63,7 +63,7 @@ echo.
 echo To complete the setup, you need to set your service role key.
 echo.
 echo 1. Open this URL in your browser:
-echo    https://supabase.com/dashboard/project/waicnakckbpljtiikups/settings/api
+echo    https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/settings/api
 echo.
 echo 2. Copy the "service_role" key (NOT the anon key)
 echo.

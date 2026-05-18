@@ -52,7 +52,7 @@ Created 3 comprehensive guides:
 - **Type Safety**: ✅ Full TypeScript coverage
 
 ### Configuration
-- **Project ID**: waicnakckbpljtiikups
+- **Project ID**: ptlswygwkhccvtptlbfg
 - **Region**: us-east-1
 - **Database**: PostgreSQL 17.6.1.121
 - **Status**: ACTIVE_HEALTHY ✅
@@ -76,7 +76,7 @@ The security advisor warns about "always true" policies. This is **intentional**
 
 ### 3. Leaked Password Protection (Recommended)
 **Action Required** (5 minutes):
-1. Go to: https://supabase.com/dashboard/project/waicnakckbpljtiikups/auth/policies
+1. Go to: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/auth/policies
 2. Enable "Leaked Password Protection"
 3. This checks passwords against HaveIBeenPwned.org
 
@@ -87,8 +87,8 @@ The security advisor warns about "always true" policies. This is **intentional**
 ### Environment Variables
 Your `.env` file is configured with:
 ```env
-VITE_SUPABASE_URL=https://waicnakckbpljtiikups.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_XQV-m4_BHaL_OnzCOOeZUA_Yobr9HW-
+VITE_SUPABASE_URL=https://ptlswygwkhccvtptlbfg.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_USlQ4OR6GZpbX_Jjaz0vXQ_073rVFH2
 VITE_SUPABASE_ANON_KEY=eyJhbGci... (for compatibility)
 VITE_MASTER_ADMIN_EMAIL=admin@trygc.com
 ```
@@ -159,7 +159,7 @@ type Note = Tables<'notes'>;
    - Rollback procedures
 
 ### Quick References
-- **Project Dashboard**: https://supabase.com/dashboard/project/waicnakckbpljtiikups
+- **Project Dashboard**: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg
 - **Supabase Docs**: https://supabase.com/docs
 - **PostgreSQL Docs**: https://www.postgresql.org/docs/17/
 
@@ -213,10 +213,10 @@ console.log('Supabase is', isHealthy ? 'healthy ✅' : 'unhealthy ❌');
 ### Monitoring Commands
 ```bash
 # Security check
-supabase db advisors --project-ref waicnakckbpljtiikups
+supabase db advisors --project-ref ptlswygwkhccvtptlbfg
 
 # View logs
-supabase logs --project-ref waicnakckbpljtiikups
+supabase logs --project-ref ptlswygwkhccvtptlbfg
 
 # Database stats
 supabase db query "SELECT * FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;"

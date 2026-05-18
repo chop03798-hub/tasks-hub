@@ -25,7 +25,7 @@ brew install supabase/tap/supabase
 
 ### Step 2: Get Your Service Role Key
 
-1. Go to: https://supabase.com/dashboard/project/waicnakckbpljtiikups/settings/api
+1. Go to: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/settings/api
 2. Copy the **service_role** key (NOT the anon key)
 3. Keep it safe - you'll need it in Step 4
 
@@ -54,7 +54,7 @@ supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your_actual_service_role_key_here
 
 The edge function should now be live at:
 ```
-https://waicnakckbpljtiikups.supabase.co/functions/v1/admin-users
+https://ptlswygwkhccvtptlbfg.supabase.co/functions/v1/admin-users
 ```
 
 ---
@@ -110,13 +110,13 @@ If the scripts don't work, deploy manually:
 
 ### 1. Link to Project
 ```bash
-supabase link --project-ref waicnakckbpljtiikups
+supabase link --project-ref ptlswygwkhccvtptlbfg
 ```
 
 ### 2. Set Secrets
 ```bash
-supabase secrets set SUPABASE_URL=https://waicnakckbpljtiikups.supabase.co
-supabase secrets set SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndhaWNuYWtja2JwbGp0aWlrdXBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1MjY2ODAsImV4cCI6MjA5NDEwMjY4MH0.hTGsc6YZwRL8ZIo3eKdCv_uYO_Hc-INeNFXBPgc_s4I
+supabase secrets set SUPABASE_URL=https://ptlswygwkhccvtptlbfg.supabase.co
+supabase secrets set SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB0bHN3eWd3a2hjY3Z0cHRsYmZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMzMxNjgsImV4cCI6MjA5NDcwOTE2OH0.QWO2pBdVNCNnLyhkVz_c24vgyV1Xt9FLD1JAxa9O5Qc
 supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 supabase secrets set MASTER_ADMIN_EMAIL=admin@trygc.com
 ```
@@ -133,7 +133,7 @@ supabase functions deploy admin-users --no-verify-jwt
 
 ### Test Edge Function
 ```bash
-curl -X POST https://waicnakckbpljtiikups.supabase.co/functions/v1/admin-users \
+curl -X POST https://ptlswygwkhccvtptlbfg.supabase.co/functions/v1/admin-users \
   -H "Authorization: Bearer YOUR_USER_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action":"listUsers"}'
@@ -167,7 +167,7 @@ Then run the deployment script again.
 
 ### Error: "Missing SUPABASE_SERVICE_ROLE_KEY"
 **Solution:** Set the service role key
-1. Get it from: https://supabase.com/dashboard/project/waicnakckbpljtiikups/settings/api
+1. Get it from: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/settings/api
 2. Run: `supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your_key`
 3. Redeploy: `supabase functions deploy admin-users`
 
@@ -218,10 +218,10 @@ All operations require master admin authentication.
 1. ✅ Supabase CLI installed? Run: `supabase --version`
 2. ✅ Logged in? Run: `supabase login`
 3. ✅ Service role key set? Check Supabase dashboard
-4. ✅ Function deployed? Check: https://supabase.com/dashboard/project/waicnakckbpljtiikups/functions
+4. ✅ Function deployed? Check: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/functions
 
 ### Still Having Issues?
-1. Check Supabase function logs: https://supabase.com/dashboard/project/waicnakckbpljtiikups/logs/edge-functions
+1. Check Supabase function logs: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/logs/edge-functions
 2. Check browser console for errors (F12)
 3. Try the fallback mode (it will work automatically)
 

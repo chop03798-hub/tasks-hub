@@ -3,11 +3,11 @@
 ## Project Information
 
 - **Project Name**: supabase-beige-cushion
-- **Project ID**: `waicnakckbpljtiikups`
+- **Project ID**: `ptlswygwkhccvtptlbfg`
 - **Region**: us-east-1
 - **Status**: ACTIVE_HEALTHY
 - **Database**: PostgreSQL 17.6.1.121
-- **Project URL**: https://waicnakckbpljtiikups.supabase.co
+- **Project URL**: https://ptlswygwkhccvtptlbfg.supabase.co
 
 ## Environment Variables
 
@@ -15,10 +15,10 @@ All Supabase configuration is stored in `.env` file:
 
 ```env
 # Supabase Project URL
-VITE_SUPABASE_URL=https://waicnakckbpljtiikups.supabase.co
+VITE_SUPABASE_URL=https://ptlswygwkhccvtptlbfg.supabase.co
 
 # Publishable Key (Recommended - modern, secure, independently rotatable)
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_XQV-m4_BHaL_OnzCOOeZUA_Yobr9HW-
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_USlQ4OR6GZpbX_Jjaz0vXQ_073rVFH2
 
 # Legacy Anon Key (JWT-based - for compatibility)
 VITE_SUPABASE_ANON_KEY=eyJhbGci...
@@ -248,7 +248,7 @@ CREATE EXTENSION IF NOT EXISTS http;
 ### ⚠️ Recommendations
 
 1. **Enable Leaked Password Protection**
-   - Go to: https://supabase.com/dashboard/project/waicnakckbpljtiikups/auth/policies
+   - Go to: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/auth/policies
    - Enable "Leaked Password Protection" to check against HaveIBeenPwned.org
 
 2. **Consider More Granular RLS Policies**
@@ -288,7 +288,7 @@ const isHealthy = await checkSupabaseHealth();
 ### Get Logs
 ```bash
 # Using Supabase CLI
-supabase logs --project-ref waicnakckbpljtiikups
+supabase logs --project-ref ptlswygwkhccvtptlbfg
 
 # Or via MCP
 kiroPowers.use({
@@ -296,7 +296,7 @@ kiroPowers.use({
   serverName: "supabase",
   toolName: "get_logs",
   arguments: {
-    project_id: "waicnakckbpljtiikups",
+    project_id: "ptlswygwkhccvtptlbfg",
     service: "postgres"
   }
 })
@@ -311,7 +311,7 @@ kiroPowers.use({
   serverName: "supabase",
   toolName: "get_advisors",
   arguments: {
-    project_id: "waicnakckbpljtiikups",
+    project_id: "ptlswygwkhccvtptlbfg",
     type: "security"
   }
 })
@@ -359,7 +359,7 @@ supabase db push
 
 ## Resources
 
-- [Supabase Dashboard](https://supabase.com/dashboard/project/waicnakckbpljtiikups)
+- [Supabase Dashboard](https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg)
 - [Supabase Documentation](https://supabase.com/docs)
 - [PostgreSQL 17 Documentation](https://www.postgresql.org/docs/17/)
 - [RLS Guide](https://supabase.com/docs/guides/auth/row-level-security)

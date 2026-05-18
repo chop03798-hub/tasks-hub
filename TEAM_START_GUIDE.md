@@ -63,7 +63,7 @@ deploy-edge-functions.bat
 ```
 
 ### What You Need:
-1. **Service Role Key** from: https://supabase.com/dashboard/project/waicnakckbpljtiikups/settings/api
+1. **Service Role Key** from: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/settings/api
 2. Copy the "service_role" key (NOT the anon key)
 3. Set it when prompted by the script
 
@@ -233,7 +233,7 @@ check-edge-functions.bat
 
 ### Admin Contact:
 - Master Admin: admin@trygc.com
-- Supabase Dashboard: https://supabase.com/dashboard/project/waicnakckbpljtiikups
+- Supabase Dashboard: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg
 
 ---
 

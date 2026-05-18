@@ -170,7 +170,7 @@ check-edge-functions.bat    # Check status
 ### Support:
 - Admin: admin@trygc.com
 - Docs: See files above
-- Supabase: https://supabase.com/dashboard/project/waicnakckbpljtiikups
+- Supabase: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg
 
 ---
 

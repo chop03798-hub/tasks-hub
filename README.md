@@ -21,7 +21,7 @@ npm install
 ### 2. Configure Environment
 Copy `.env` and ensure these variables are set:
 ```env
-VITE_SUPABASE_URL=https://waicnakckbpljtiikups.supabase.co
+VITE_SUPABASE_URL=https://ptlswygwkhccvtptlbfg.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
 VITE_SUPABASE_ANON_KEY=your_anon_key
 VITE_MASTER_ADMIN_EMAIL=admin@trygc.com
@@ -39,7 +39,7 @@ chmod +x deploy-edge-functions.sh
 ```
 
 **Important:** You need to set the service role key when prompted. Get it from:
-https://supabase.com/dashboard/project/waicnakckbpljtiikups/settings/api
+https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/settings/api
 
 ### 4. Run the App
 ```bash

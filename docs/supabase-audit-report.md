@@ -1,7 +1,7 @@
 # Supabase Configuration Audit Report
 **Date**: May 13, 2026  
 **Project**: Trygc Hub Manager  
-**Supabase Project**: waicnakckbpljtiikups (supabase-beige-cushion)
+**Supabase Project**: ptlswygwkhccvtptlbfg (supabase-beige-cushion)
 
 ---
 
@@ -38,15 +38,15 @@ ALTER TABLE public.trygc ADD PRIMARY KEY (id);
 #### 3. ✅ Project Configuration Mismatch
 **Status**: FIXED  
 **Impact**: High - `.env` and `supabase/config.toml` pointed to different projects  
-**Solution**: Updated both files to use correct project ID `waicnakckbpljtiikups`
+**Solution**: Updated both files to use correct project ID `ptlswygwkhccvtptlbfg`
 
 **Before**:
-- `.env`: waicnakckbpljtiikups ✅
+- `.env`: ptlswygwkhccvtptlbfg ✅
 - `config.toml`: uxzbzhopdrfeaihtmeer ❌
 
 **After**:
-- `.env`: waicnakckbpljtiikups ✅
-- `config.toml`: waicnakckbpljtiikups ✅
+- `.env`: ptlswygwkhccvtptlbfg ✅
+- `config.toml`: ptlswygwkhccvtptlbfg ✅
 
 ---
 
@@ -165,7 +165,7 @@ CREATE INDEX idx_trygc_updated_at ON public.trygc("updatedAt" DESC);
 **Impact**: Prevents use of compromised passwords
 
 **Action Required**:
-1. Go to: https://supabase.com/dashboard/project/waicnakckbpljtiikups/auth/policies
+1. Go to: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/auth/policies
 2. Enable "Leaked Password Protection"
 3. This checks passwords against HaveIBeenPwned.org database
 
@@ -347,10 +347,10 @@ CREATE POLICY "Admins have full access"
 
 ```bash
 # Check security advisors
-supabase db advisors --project-ref waicnakckbpljtiikups
+supabase db advisors --project-ref ptlswygwkhccvtptlbfg
 
 # View logs
-supabase logs --project-ref waicnakckbpljtiikups
+supabase logs --project-ref ptlswygwkhccvtptlbfg
 
 # Check database stats
 supabase db query "SELECT * FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;"
@@ -427,7 +427,7 @@ ALTER TABLE public.trygc DROP CONSTRAINT trygc_pkey;
 
 ## Resources
 
-- [Supabase Dashboard](https://supabase.com/dashboard/project/waicnakckbpljtiikups)
+- [Supabase Dashboard](https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg)
 - [Configuration Guide](./supabase-configuration.md)
 - [Supabase Documentation](https://supabase.com/docs)
 - [PostgreSQL 17 Docs](https://www.postgresql.org/docs/17/)

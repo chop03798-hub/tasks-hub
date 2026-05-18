@@ -72,7 +72,7 @@ The app automatically falls back to Supabase Auth signup if edge functions aren'
 ## 🔧 Step-by-Step Fix
 
 ### Step 1: Get Your Service Role Key
-1. Go to: https://supabase.com/dashboard/project/waicnakckbpljtiikups/settings/api
+1. Go to: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/settings/api
 2. Scroll to "Project API keys"
 3. Copy the **service_role** key (NOT the anon key)
 4. Keep it safe - you'll need it in Step 3
@@ -89,7 +89,7 @@ fix-user-management.bat
 
 # Or manually:
 supabase login
-supabase link --project-ref waicnakckbpljtiikups
+supabase link --project-ref ptlswygwkhccvtptlbfg
 supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your_key_from_step_1
 supabase functions deploy admin-users
 ```
@@ -109,7 +109,7 @@ You should see: "User created successfully" ✅
 ## 🧪 Verify Everything Works
 
 ### Check 1: Edge Function Deployed
-Visit: https://waicnakckbpljtiikups.supabase.co/functions/v1/admin-users
+Visit: https://ptlswygwkhccvtptlbfg.supabase.co/functions/v1/admin-users
 
 You should see: `{"error":"Missing authorization header."}`
 
@@ -161,7 +161,7 @@ supabase login
 ```
 
 ### Error: "Missing SUPABASE_SERVICE_ROLE_KEY"
-1. Get key from: https://supabase.com/dashboard/project/waicnakckbpljtiikups/settings/api
+1. Get key from: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/settings/api
 2. Set it: `supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your_key`
 3. Redeploy: `supabase functions deploy admin-users`
 
@@ -172,7 +172,7 @@ supabase login
 
 ### Still not working?
 1. Check Supabase status: https://status.supabase.com
-2. Check function logs: https://supabase.com/dashboard/project/waicnakckbpljtiikups/logs/edge-functions
+2. Check function logs: https://supabase.com/dashboard/project/ptlswygwkhccvtptlbfg/logs/edge-functions
 3. Use fallback mode (works automatically)
 
 ---

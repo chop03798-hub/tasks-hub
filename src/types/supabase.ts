@@ -3,14 +3,14 @@
  * Auto-generated from database schema
  * 
  * To regenerate:
- * supabase gen types typescript --project-id waicnakckbpljtiikups > src/types/supabase.ts
+ * supabase gen types typescript --project-id ptlswygwkhccvtptlbfg > src/types/supabase.ts
  * 
  * Or use MCP:
  * kiroPowers.use({
  *   powerName: "supabase-hosted",
  *   serverName: "supabase",
  *   toolName: "generate_typescript_types",
- *   arguments: { project_id: "waicnakckbpljtiikups" }
+ *   arguments: { project_id: "ptlswygwkhccvtptlbfg" }
  * })
  */
 
