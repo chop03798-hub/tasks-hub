@@ -1,0 +1,31 @@
+{
+  "createdAt": "2026-05-18T14:24:16.846Z",
+  "projectUrl": "https://waicnakckbpljtiikups.supabase.co",
+  "tables": {
+    "workspaces": [
+      {
+        "id": "default",
+        "name": "TryGC Hub Workspace",
+        "created_at": "2026-05-15T19:49:46.0076+00:00",
+        "updated_at": "2026-05-15T19:49:46.0076+00:00"
+      }
+    ],
+    "workspace_users": [],
+    "workspace_tasks": [],
+    "workspace_handovers": [],
+    "workspace_offices": [],
+    "workspace_members": [],
+    "workspace_settings": [],
+    "workspace_audit_logs": [],
+    "workspace_signup_requests": [],
+    "ops_campaigns": [],
+    "ops_updates": [],
+    "ops_cloud_workspace_records": {
+      "error": {
+        "message": "Could not find the table 'public.ops_cloud_workspace_records' in the schema cache",
+        "code": "PGRST205",
+        "details": null
+      }
+    }
+  }
+}

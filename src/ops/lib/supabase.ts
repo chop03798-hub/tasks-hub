@@ -56,7 +56,7 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
  */
 export async function checkSupabaseHealth(): Promise<boolean> {
   try {
-    const { error } = await supabase.from('trygc').select('count', { count: 'exact', head: true });
+    const { error } = await supabase.from('ops_campaigns').select('count', { count: 'exact', head: true });
     return !error;
   } catch {
     return false;

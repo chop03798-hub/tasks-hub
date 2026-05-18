@@ -4,8 +4,6 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { collection, onSnapshot, addDoc, deleteDoc, doc, writeBatch } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import {
   MessageSquare,
   Plus,
@@ -26,6 +24,7 @@ import { Textarea } from '../components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
 import { cn } from '../utils';
+import { templatesService } from '../services/opsExtrasService';
 
 /* ── Built-in invitation templates ──────────────────────────────────────────── */
 
@@ -377,7 +376,6 @@ function TemplateCard({
 
 export default function Templates() {
   const [workspaceTemplates, setWorkspaceTemplates] = useState<Template[]>([]);
-  const [firebaseError, setFirebaseError] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [draft, setDraft] = useState<Omit<Template, 'id'>>(EMPTY_DRAFT());
   const [activeTab, setActiveTab] = useState<'workspace' | 'builtin'>('builtin');
@@ -385,58 +383,62 @@ export default function Templates() {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const bulkRef = useRef<HTMLInputElement>(null);
 
-  /* Firebase listener */
   useEffect(() => {
-    let unsub: (() => void) | undefined;
-    try {
-      unsub = onSnapshot(
-        collection(db, 'templates'),
-        (snap) => setWorkspaceTemplates(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Template))),
-        () => setFirebaseError(true),
-      );
-    } catch {
-      setFirebaseError(true);
-    }
-    return () => unsub?.();
+    templatesService.list().then(items => {
+      setWorkspaceTemplates(items.map(mapFromRow));
+    });
+    const unsub = templatesService.subscribe(() => {
+      templatesService.list().then(items => setWorkspaceTemplates(items.map(mapFromRow)));
+    });
+    return unsub;
   }, []);
 
-  /* Save new template to Firebase */
+  function mapFromRow(row: any): Template {
+    return { id: row.id, name: row.name, category: row.category, contentEN: row.content_en, contentAR: row.content_ar };
+  }
+
   const saveTemplate = async () => {
     if (!draft.name.trim()) { toast.error('Template name is required'); return; }
     try {
-      await addDoc(collection(db, 'templates'), draft);
+      await templatesService.create({
+        name: draft.name,
+        category: draft.category,
+        content_en: draft.contentEN,
+        content_ar: draft.contentAR,
+      });
       toast.success('Template saved to workspace');
       setIsAdding(false);
       setDraft(EMPTY_DRAFT());
     } catch {
-      toast.error('Failed to save — check Firebase connection');
+      toast.error('Failed to save template');
     }
   };
 
-  /* Add a built-in template to the workspace */
   const addBuiltInToWorkspace = async (t: typeof BUILT_IN_TEMPLATES[number]) => {
-    const { id: _id, ...data } = t;
     try {
-      await addDoc(collection(db, 'templates'), data);
+      await templatesService.create({
+        name: t.name,
+        category: t.category,
+        content_en: t.contentEN,
+        content_ar: t.contentAR,
+      });
       toast.success(`"${t.name}" added to workspace`);
       setActiveTab('workspace');
     } catch {
-      toast.error('Failed to save — check Firebase connection');
+      toast.error('Failed to save template');
     }
   };
 
-  /* Delete a workspace template */
   const deleteTemplate = async (id: string) => {
     if (!window.confirm('Delete this template?')) return;
     try {
-      await deleteDoc(doc(db, 'templates', id));
+      await templatesService.remove(id);
       toast.success('Template deleted');
     } catch {
       toast.error('Failed to delete template');
     }
   };
 
-  /* Bulk upload from JSON or CSV file */
   const handleBulkFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -445,38 +447,27 @@ export default function Templates() {
 
     try {
       const text = await file.text();
-      let rows: Omit<Template, 'id'>[] = [];
+      let rows: Array<{ name: string; category: string; content_en: string; content_ar: string }> = [];
 
       if (file.name.toLowerCase().endsWith('.json')) {
         const parsed = JSON.parse(text);
-        rows = Array.isArray(parsed) ? parsed : [parsed];
+        rows = Array.isArray(parsed) ? parsed.map(mapRow) : [mapRow(parsed)];
       } else {
-        /* CSV: first row = headers */
         const lines = text.split(/\r?\n/).filter(Boolean);
         const headers = lines[0].split(',').map((h) => h.trim().toLowerCase().replace(/\s+/g, '_'));
         rows = lines.slice(1).map((line) => {
           const cells = line.split(',');
           const obj: Record<string, string> = {};
           headers.forEach((h, i) => { obj[h] = (cells[i] ?? '').trim().replace(/^"|"$/g, ''); });
-          return {
-            name: obj['name'] || obj['template_name'] || 'Untitled',
-            category: obj['category'] || 'Invitation',
-            contentEN: obj['content_en'] || obj['contenten'] || obj['english'] || '',
-            contentAR: obj['content_ar'] || obj['contentar'] || obj['arabic'] || '',
-          };
+          return mapRow(obj);
         });
       }
 
-      const valid = rows.filter((r) => r.name && (r.contentEN || r.contentAR));
+      const valid = rows.filter((r) => r.name && (r.content_en || r.content_ar));
       if (valid.length === 0) { setBulkStatus('No valid rows found in file'); return; }
 
       setBulkStatus(`Uploading ${valid.length} template(s)...`);
-      const batch = writeBatch(db);
-      valid.forEach((row) => {
-        const ref = doc(collection(db, 'templates'));
-        batch.set(ref, row);
-      });
-      await batch.commit();
+      await templatesService.bulkCreate(valid);
       toast.success(`${valid.length} template(s) uploaded successfully`);
       setBulkStatus(`✓ ${valid.length} template(s) added`);
       setActiveTab('workspace');
@@ -486,6 +477,15 @@ export default function Templates() {
       setBulkStatus(`Failed: ${msg}`);
     }
   };
+
+  function mapRow(obj: Record<string, string>) {
+    return {
+      name: obj['name'] || obj['template_name'] || 'Untitled',
+      category: obj['category'] || 'Invitation',
+      content_en: obj['content_en'] || obj['contenten'] || obj['english'] || obj['contentEN'] || '',
+      content_ar: obj['content_ar'] || obj['contentar'] || obj['arabic'] || obj['contentAR'] || '',
+    };
+  }
 
   /* Derived */
   const categories = ['all', ...Array.from(new Set([...workspaceTemplates.map((t) => t.category), ...BUILT_IN_TEMPLATES.map((t) => t.category)]))];
@@ -533,13 +533,6 @@ export default function Templates() {
         <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-4 py-2.5">
           <span className="text-[12px] font-semibold text-foreground">{bulkStatus}</span>
           <button onClick={() => setBulkStatus('')}><X size={14} className="text-muted-foreground hover:text-foreground" /></button>
-        </div>
-      )}
-
-      {/* Firebase offline notice */}
-      {firebaseError && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] font-semibold text-amber-800 dark:border-amber-700/40 dark:bg-amber-900/20 dark:text-amber-300">
-          Firebase is unreachable — workspace templates may not load. Built-in templates are always available.
         </div>
       )}
 

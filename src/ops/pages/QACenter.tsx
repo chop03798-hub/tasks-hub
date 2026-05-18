@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { collectionGroup, onSnapshot, query, where, updateDoc, doc } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import { 
   CheckCircle2, 
   XCircle, 
@@ -21,34 +19,24 @@ import {
   TableRow,
 } from "../components/ui/table";
 import { toast } from 'sonner';
+import { influencersService } from '../services/opsExtrasService';
+import type { InfluencerRow } from '../services/opsExtrasService';
 
 export default function QACenter() {
-  const [pendingCoverage, setPendingCoverage] = useState<any[]>([]);
+  const [pendingCoverage, setPendingCoverage] = useState<InfluencerRow[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    // collectionGroup allows querying across all 'influencers' subcollections
-    const q = query(
-      collectionGroup(db, 'influencers'), 
-      where('coverageReceived', '==', true),
-      where('qaStatus', '==', 'Pending')
-    );
-    
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      setPendingCoverage(snapshot.docs.map(doc => ({ 
-        id: doc.id, 
-        path: doc.ref.path,
-        ...doc.data() 
-      })));
+    influencersService.listPendingQA().then(setPendingCoverage);
+    const unsub = influencersService.subscribePendingQA(() => {
+      influencersService.listPendingQA().then(setPendingCoverage);
     });
-    return unsubscribe;
+    return unsub;
   }, []);
 
-  const handleQA = async (path: string, status: 'Passed' | 'Failed') => {
+  const handleQA = async (id: string, status: 'Passed' | 'Failed') => {
     try {
-      await updateDoc(doc(db, path), {
-        qaStatus: status
-      });
+      await influencersService.updateQA(id, status);
       toast.success(`Coverage marked as ${status}`);
     } catch (error) {
       toast.error('Failed to update QA status');
@@ -106,7 +94,7 @@ export default function QACenter() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className="text-[11.5px] text-muted-foreground font-medium">Campaign ID: {item.path.split('/')[1]}</span>
+                    <span className="text-[11.5px] text-muted-foreground font-medium">Campaign ID: {item.campaign_id}</span>
                   </TableCell>
                   <TableCell>
                     <Badge variant="secondary" className="bg-secondary text-muted-foreground text-[9px] font-bold uppercase font-condensed">
@@ -115,7 +103,7 @@ export default function QACenter() {
                   </TableCell>
                   <TableCell>
                     <a 
-                      href={item.coverageLink} 
+                      href={item.coverage_link || ''} 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="text-gc-orange hover:underline text-[11.5px] font-medium flex items-center gap-1"
@@ -129,7 +117,7 @@ export default function QACenter() {
                         size="sm" 
                         variant="ghost" 
                         className="h-8 text-emerald-500 hover:text-emerald-400 hover:bg-emerald-500/10 font-condensed font-bold uppercase tracking-wider"
-                        onClick={() => handleQA(item.path, 'Passed')}
+                        onClick={() => handleQA(item.id, 'Passed')}
                       >
                         <CheckCircle2 className="h-4 w-4 mr-1" />
                         Approve
@@ -138,7 +126,7 @@ export default function QACenter() {
                         size="sm" 
                         variant="ghost" 
                         className="h-8 text-rose-500 hover:text-rose-400 hover:bg-rose-500/10 font-condensed font-bold uppercase tracking-wider"
-                        onClick={() => handleQA(item.path, 'Failed')}
+                        onClick={() => handleQA(item.id, 'Failed')}
                       >
                         <XCircle className="h-4 w-4 mr-1" />
                         Reject

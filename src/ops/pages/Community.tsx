@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { collection, onSnapshot, query, orderBy, addDoc } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import { 
   Search, 
   Plus, 
@@ -34,25 +32,35 @@ import {
 import { Label } from '../components/ui/label';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { contactsService } from '../services/opsExtrasService';
+import type { ContactRow } from '../services/opsExtrasService';
 
 export default function Community() {
-  const [contacts, setContacts] = useState<any[]>([]);
+  const [contacts, setContacts] = useState<ContactRow[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
 
   const { register, handleSubmit, reset } = useForm();
 
   useEffect(() => {
-    const q = query(collection(db, 'contacts'), orderBy('name', 'asc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      setContacts(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    contactsService.list().then(setContacts);
+    const unsub = contactsService.subscribe(() => {
+      contactsService.list().then(setContacts);
     });
-    return unsubscribe;
+    return unsub;
   }, []);
 
   const onSubmit = async (data: any) => {
     try {
-      await addDoc(collection(db, 'contacts'), data);
+      await contactsService.create({
+        name: data.name,
+        email: data.email,
+        platform_handle: data.platformHandle,
+        niche: data.niche,
+        follower_range: data.followerRange,
+        city: data.city,
+        country: data.country,
+      });
       toast.success('Contact added to community database');
       setIsAddOpen(false);
       reset();
@@ -63,8 +71,8 @@ export default function Community() {
 
   const filteredContacts = contacts.filter(c => 
     c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.platformHandle?.toLowerCase().includes(searchTerm.toLowerCase())
+    (c.email || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (c.platform_handle || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -164,7 +172,7 @@ export default function Community() {
                       <span className="font-bold text-[12.5px] font-condensed">{contact.name}</span>
                       <span className="text-[10px] text-muted-foreground font-mono flex items-center gap-1 mt-0.5 tracking-tight">
                         <Instagram className="h-3 w-3" />
-                        {contact.platformHandle || 'no_handle'}
+                        {contact.platform_handle || 'no_handle'}
                       </span>
                     </div>
                   </TableCell>
@@ -174,7 +182,7 @@ export default function Community() {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <span className="text-[11.5px] text-foreground font-medium">{contact.followerRange || 'N/A'}</span>
+                    <span className="text-[11.5px] text-foreground font-medium">{contact.follower_range || 'N/A'}</span>
                   </TableCell>
                   <TableCell>
                     <span className="text-[11.5px] text-muted-foreground font-medium">{contact.city}, {contact.country}</span>

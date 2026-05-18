@@ -229,6 +229,36 @@ export type Database = {
         }
         Relationships: []
       }
+      ops_blockers: {
+        Row: { id: string; campaign_id: string; issue: string; severity: string; status: string; reported_at: string; resolved_at: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; campaign_id: string; issue: string; severity?: string; status?: string; reported_at?: string; resolved_at?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; campaign_id?: string; issue?: string; severity?: string; status?: string; reported_at?: string; resolved_at?: string | null; created_at?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "ops_blockers_campaign_id_fkey"; columns: ["campaign_id"]; isOneToOne: false; referencedRelation: "ops_campaigns"; referencedColumns: ["id"] }]
+      }
+      ops_influencers: {
+        Row: { id: string; campaign_id: string; influencer_id: string | null; name: string; username: string | null; status: string; invitation_wave: number; visit_completed: boolean; coverage_received: boolean; coverage_link: string | null; qa_status: string; added_at: string; created_at: string; updated_at: string }
+        Insert: { id?: string; campaign_id: string; influencer_id?: string | null; name: string; username?: string | null; status?: string; invitation_wave?: number; visit_completed?: boolean; coverage_received?: boolean; coverage_link?: string | null; qa_status?: string; added_at?: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; campaign_id?: string; influencer_id?: string | null; name?: string; username?: string | null; status?: string; invitation_wave?: number; visit_completed?: boolean; coverage_received?: boolean; coverage_link?: string | null; qa_status?: string; added_at?: string; created_at?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "ops_influencers_campaign_id_fkey"; columns: ["campaign_id"]; isOneToOne: false; referencedRelation: "ops_campaigns"; referencedColumns: ["id"] }]
+      }
+      ops_contacts: {
+        Row: { id: string; name: string; email: string | null; platform_handle: string | null; niche: string | null; follower_range: string | null; city: string | null; country: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; name: string; email?: string | null; platform_handle?: string | null; niche?: string | null; follower_range?: string | null; city?: string | null; country?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; name?: string; email?: string | null; platform_handle?: string | null; niche?: string | null; follower_range?: string | null; city?: string | null; country?: string | null; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      ops_companies: {
+        Row: { id: string; name: string; type: string; country: string | null; city: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; name: string; type: string; country?: string | null; city?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; name?: string; type?: string; country?: string | null; city?: string | null; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      ops_templates: {
+        Row: { id: string; name: string; category: string; content_en: string; content_ar: string; created_at: string; updated_at: string }
+        Insert: { id?: string; name: string; category?: string; content_en?: string; content_ar?: string; created_at?: string; updated_at?: string }
+        Update: { id?: string; name?: string; category?: string; content_en?: string; content_ar?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

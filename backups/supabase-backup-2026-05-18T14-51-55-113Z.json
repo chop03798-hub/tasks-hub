@@ -1,0 +1,27 @@
+{
+  "exportedAt": "2026-05-18T14:51:52.815Z",
+  "tables": {
+    "ops_workspace_records": [],
+    "ops_activity_logs": [],
+    "ops_user_directory": [],
+    "ops_updates": [],
+    "ops_campaigns": [],
+    "workspaces": [
+      {
+        "id": "default",
+        "name": "TryGC Hub Workspace",
+        "created_at": "2026-05-15T19:49:46.0076+00:00",
+        "updated_at": "2026-05-15T19:49:46.0076+00:00"
+      }
+    ],
+    "workspace_users": [],
+    "workspace_tasks": [],
+    "workspace_handovers": [],
+    "workspace_offices": [],
+    "workspace_members": [],
+    "workspace_settings": [],
+    "workspace_audit_logs": [],
+    "workspace_signup_requests": []
+  },
+  "errors": {}
+}

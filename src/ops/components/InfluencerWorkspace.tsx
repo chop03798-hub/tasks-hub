@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { collection, onSnapshot, query, addDoc, updateDoc, doc, getDocs } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import { 
   Plus, 
   Search, 
@@ -33,51 +31,43 @@ import {
   DialogTrigger,
 } from "./ui/dialog";
 import { toast } from 'sonner';
+import { influencersService, contactsService } from '../services/opsExtrasService';
+import type { InfluencerRow, ContactRow } from '../services/opsExtrasService';
 
 interface InfluencerWorkspaceProps {
   campaignId: string;
 }
 
 export default function InfluencerWorkspace({ campaignId }: InfluencerWorkspaceProps) {
-  const [influencers, setInfluencers] = useState<any[]>([]);
-  const [communityContacts, setCommunityContacts] = useState<any[]>([]);
+  const [influencers, setInfluencers] = useState<InfluencerRow[]>([]);
+  const [communityContacts, setCommunityContacts] = useState<ContactRow[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
 
   useEffect(() => {
-    const q = query(collection(db, `campaigns/${campaignId}/influencers`));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      setInfluencers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    influencersService.list(campaignId).then(setInfluencers);
+    const unsub = influencersService.subscribe(campaignId, () => {
+      influencersService.list(campaignId).then(setInfluencers);
     });
-    return unsubscribe;
+    return unsub;
   }, [campaignId]);
 
   useEffect(() => {
-    const fetchCommunity = async () => {
-      const snapshot = await getDocs(collection(db, 'contacts'));
-      setCommunityContacts(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-    };
-    fetchCommunity();
+    contactsService.list().then(setCommunityContacts);
   }, []);
 
-  const addInfluencerToCampaign = async (contact: any) => {
+  const addInfluencerToCampaign = async (contact: ContactRow) => {
     try {
-      // Check if already added
-      if (influencers.some(inf => inf.influencerId === contact.id)) {
+      if (influencers.some(inf => inf.influencer_id === contact.id)) {
         toast.error('Influencer already in campaign');
         return;
       }
 
-      await addDoc(collection(db, `campaigns/${campaignId}/influencers`), {
-        influencerId: contact.id,
+      await influencersService.create(campaignId, {
+        influencer_id: contact.id,
         name: contact.name,
-        username: contact.platformHandle,
+        username: contact.platform_handle || undefined,
         status: 'List Preparation',
-        invitationWave: 0,
-        visitCompleted: false,
-        coverageReceived: false,
-        qaStatus: 'Pending',
-        addedAt: new Date().toISOString()
       });
       toast.success(`${contact.name} added to campaign`);
     } catch (error) {
@@ -87,9 +77,7 @@ export default function InfluencerWorkspace({ campaignId }: InfluencerWorkspaceP
 
   const updateStatus = async (infId: string, newStatus: string) => {
     try {
-      await updateDoc(doc(db, `campaigns/${campaignId}/influencers`, infId), {
-        status: newStatus
-      });
+      await influencersService.updateStatus(infId, newStatus);
       toast.success(`Status updated to ${newStatus}`);
     } catch (error) {
       toast.error('Failed to update status');
@@ -126,7 +114,7 @@ export default function InfluencerWorkspace({ campaignId }: InfluencerWorkspaceP
                   <div key={contact.id} className="flex items-center justify-between p-3 rounded-lg bg-zinc-950 border border-zinc-800">
                     <div className="flex flex-col">
                       <span className="text-sm font-medium">{contact.name}</span>
-                      <span className="text-[10px] text-zinc-500">{contact.platformHandle}</span>
+                      <span className="text-[10px] text-zinc-500">{contact.platform_handle}</span>
                     </div>
                     <Button size="sm" variant="ghost" onClick={() => addInfluencerToCampaign(contact)}>
                       <UserPlus className="h-4 w-4" />
@@ -173,18 +161,18 @@ export default function InfluencerWorkspace({ campaignId }: InfluencerWorkspaceP
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        {inf.visitCompleted ? (
+                        {inf.visit_completed ? (
                           <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                         ) : (
                           <Clock className="h-4 w-4 text-zinc-600" />
                         )}
                         <span className="text-[10px] text-zinc-400 uppercase">
-                          {inf.visitCompleted ? 'Completed' : 'Pending'}
+                          {inf.visit_completed ? 'Completed' : 'Pending'}
                         </span>
                       </div>
                     </TableCell>
                     <TableCell>
-                      {inf.coverageReceived ? (
+                      {inf.coverage_received ? (
                         <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[10px]">RECEIVED</Badge>
                       ) : (
                         <Badge variant="outline" className="text-zinc-600 text-[10px]">WAITING</Badge>

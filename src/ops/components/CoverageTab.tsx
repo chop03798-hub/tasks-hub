@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { collection, onSnapshot, query, addDoc, updateDoc, doc } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import { 
   Plus, 
   ExternalLink, 
@@ -24,33 +22,33 @@ import {
   TableRow,
 } from "./ui/table";
 import { toast } from 'sonner';
+import { influencersService } from '../services/opsExtrasService';
+import type { InfluencerRow } from '../services/opsExtrasService';
 
 interface CoverageTabProps {
   campaignId: string;
 }
 
 export default function CoverageTab({ campaignId }: CoverageTabProps) {
-  const [coverage, setCoverage] = useState<any[]>([]);
-  const [isAdding, setIsAdding] = useState(false);
-  const [newLink, setNewLink] = useState('');
+  const [coverage, setCoverage] = useState<InfluencerRow[]>([]);
 
   useEffect(() => {
-    // We can query influencers who have coverageReceived == true
-    const q = query(collection(db, `campaigns/${campaignId}/influencers`));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      setCoverage(snapshot.docs
-        .map(doc => ({ id: doc.id, ...doc.data() } as any))
-        .filter(inf => inf.coverageReceived || inf.coverageLink)
-      );
+    const fetchWithCoverage = async () => {
+      const items = await influencersService.list(campaignId);
+      setCoverage(items.filter(inf => inf.coverage_received || inf.coverage_link));
+    };
+    fetchWithCoverage();
+    const unsub = influencersService.subscribe(campaignId, () => {
+      influencersService.list(campaignId).then(items => {
+        setCoverage(items.filter(inf => inf.coverage_received || inf.coverage_link));
+      });
     });
-    return unsubscribe;
+    return unsub;
   }, [campaignId]);
 
   const updateQA = async (infId: string, status: 'Passed' | 'Failed') => {
     try {
-      await updateDoc(doc(db, `campaigns/${campaignId}/influencers`, infId), {
-        qaStatus: status
-      });
+      await influencersService.updateQA(infId, status);
       toast.success(`QA status updated to ${status}`);
     } catch (error) {
       toast.error('Failed to update QA status');
@@ -98,7 +96,7 @@ export default function CoverageTab({ campaignId }: CoverageTabProps) {
                   </TableCell>
                   <TableCell>
                     <a 
-                      href={item.coverageLink} 
+                      href={item.coverage_link || ''} 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="text-blue-400 hover:underline text-xs flex items-center gap-1"
@@ -107,8 +105,8 @@ export default function CoverageTab({ campaignId }: CoverageTabProps) {
                     </a>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={`text-[10px] uppercase ${getQAColor(item.qaStatus)}`}>
-                      {item.qaStatus || 'Pending'}
+                    <Badge variant="outline" className={`text-[10px] uppercase ${getQAColor(item.qa_status)}`}>
+                      {item.qa_status || 'Pending'}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">

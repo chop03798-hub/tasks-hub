@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { collection, onSnapshot, query, addDoc, updateDoc, doc, deleteDoc } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import { 
   Plus, 
   AlertTriangle, 
@@ -22,13 +20,15 @@ import {
   SelectValue,
 } from "./ui/select";
 import { toast } from 'sonner';
+import { blockersService } from '../services/opsExtrasService';
+import type { BlockersRow } from '../services/opsExtrasService';
 
 interface BlockerTabProps {
   campaignId: string;
 }
 
 export default function BlockerTab({ campaignId }: BlockerTabProps) {
-  const [blockers, setBlockers] = useState<any[]>([]);
+  const [blockers, setBlockers] = useState<BlockersRow[]>([]);
   const [isAdding, setIsAdding] = useState(false);
   const [newBlocker, setNewBlocker] = useState({
     issue: '',
@@ -37,23 +37,19 @@ export default function BlockerTab({ campaignId }: BlockerTabProps) {
   });
 
   useEffect(() => {
-    const q = query(collection(db, `campaigns/${campaignId}/blockers`));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      setBlockers(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    blockersService.list(campaignId).then(setBlockers);
+    const unsub = blockersService.subscribe(campaignId, () => {
+      blockersService.list(campaignId).then(setBlockers);
     });
-    return unsubscribe;
+    return unsub;
   }, [campaignId]);
 
   const addBlocker = async () => {
     if (!newBlocker.issue) return;
     try {
-      await addDoc(collection(db, `campaigns/${campaignId}/blockers`), {
-        ...newBlocker,
-        reportedAt: new Date().toISOString()
-      });
-      // Update campaign status
-      await updateDoc(doc(db, 'campaigns', campaignId), {
-        blockerStatus: true
+      await blockersService.create(campaignId, {
+        issue: newBlocker.issue,
+        severity: newBlocker.severity,
       });
       toast.success('Blocker reported');
       setIsAdding(false);
@@ -65,19 +61,7 @@ export default function BlockerTab({ campaignId }: BlockerTabProps) {
 
   const resolveBlocker = async (id: string) => {
     try {
-      await updateDoc(doc(db, `campaigns/${campaignId}/blockers`, id), {
-        status: 'Resolved',
-        resolvedAt: new Date().toISOString()
-      });
-      
-      // Check if any active blockers left
-      const activeLeft = blockers.filter(b => b.id !== id && b.status === 'Active').length > 0;
-      if (!activeLeft) {
-        await updateDoc(doc(db, 'campaigns', campaignId), {
-          blockerStatus: false
-        });
-      }
-      
+      await blockersService.resolve(id);
       toast.success('Blocker resolved');
     } catch (error) {
       toast.error('Failed to resolve blocker');
@@ -152,8 +136,8 @@ export default function BlockerTab({ campaignId }: BlockerTabProps) {
                         {blocker.severity}
                       </Badge>
                     </div>
-                    <p className="text-[10px] text-zinc-500 mt-1 font-mono uppercase">
-                      Reported: {new Date(blocker.reportedAt).toLocaleString()}
+                     <p className="text-[10px] text-zinc-500 mt-1 font-mono uppercase">
+                       Reported: {new Date(blocker.reported_at).toLocaleString()}
                     </p>
                   </div>
                 </div>

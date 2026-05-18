@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { collection, addDoc, getDocs, query, where } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import { useAuth } from '../App';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -14,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Checkbox } from '../components/ui/checkbox';
 import { toast } from 'sonner';
 import { Loader2, AlertCircle } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { companiesService } from '../services/opsExtrasService';
 
 const campaignSchema = z.object({
   name: z.string().min(3, 'Campaign name is required'),
@@ -50,33 +50,42 @@ export default function IntakeForm() {
   });
 
   useEffect(() => {
-    const fetchCompanies = async () => {
-      const snapshot = await getDocs(collection(db, 'companies'));
-      setCompanies(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-    };
-    fetchCompanies();
+    companiesService.list().then(setCompanies);
   }, []);
 
   const onSubmit = async (data: CampaignFormValues) => {
     setLoading(true);
     try {
-      // Validation Logic: If any critical field is missing (already handled by Zod), 
-      // but we can add custom logic here for "Blocked" stage if needed.
-      const campaignData = {
+      const id = `C-${Date.now()}`;
+      const payload = JSON.parse(JSON.stringify({
         ...data,
-        stage: 1, // Start at Intake
+        stage: 1,
         createdAt: new Date().toISOString(),
         createdBy: user?.uid,
         currentOwner: user?.uid,
         blockerStatus: false,
         slaStatus: 'On Time',
-        platforms: ['Instagram', 'TikTok'], // Default
-        internalOwners: [user?.uid],
-      };
+        platforms: ['Instagram', 'TikTok'],
+        internalOwners: [user?.uid].filter(Boolean),
+      }));
+      const { data: inserted, error } = await supabase
+        .from('ops_campaigns')
+        .insert({
+          id,
+          name: data.name,
+          country: data.country,
+          city: data.city,
+          status: 'Active',
+          stage: 1,
+          current_owner: user?.uid || '',
+          payload,
+        })
+        .select()
+        .single();
 
-      const docRef = await addDoc(collection(db, 'campaigns'), campaignData);
+      if (error) throw error;
       toast.success('Campaign created successfully');
-      navigate(`/campaigns/${docRef.id}`);
+      navigate(`/campaigns/${inserted.id}`);
     } catch (error) {
       console.error(error);
       toast.error('Failed to create campaign');
